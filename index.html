@@ -151,6 +151,13 @@ footer p{font-size:13px;color:#444}
   .form-row{grid-template-columns:1fr}
   .hero-stats{gap:2rem}
 }
+
+/* ── CURSOR FOLLOWER ── */
+.cursor-circle{position:fixed;top:0;left:0;width:22px;height:22px;border:2px solid #FF5000;background:rgba(255,80,0,0.12);border-radius:50%;pointer-events:none;z-index:9999;opacity:0;will-change:transform;transition:width .2s,height .2s,background .2s,opacity .25s}
+.cursor-circle.show{opacity:1}
+.cursor-circle.hover{width:36px;height:36px;background:rgba(255,80,0,0.25)}
+.cursor-circle.down{width:14px;height:14px;background:rgba(255,80,0,0.4)}
+@media (hover:none),(pointer:coarse){.cursor-circle{display:none}}
 </style>
 </head>
 <body>
@@ -159,7 +166,7 @@ footer p{font-size:13px;color:#444}
 <nav>
   <div class="nav-logo">RAY'S <span>COACHING</span></div>
   <ul class="nav-links">
-    <li><a href="#about">About</a></li>
+    <li><a href="about-me.html">About Me</a></li>
     <li><a href="#services">Services</a></li>
     <li><a href="#testimonials">Results</a></li>
     <li><a href="#booking">Book</a></li>
@@ -172,7 +179,7 @@ footer p{font-size:13px;color:#444}
 </nav>
 
 <div class="mobile-menu" id="mobile-menu">
-  <a href="#about" onclick="toggleMenu()">About</a>
+  <a href="about-me.html">About Me</a>
   <a href="#services" onclick="toggleMenu()">Services</a>
   <a href="#testimonials" onclick="toggleMenu()">Results</a>
   <a href="#booking" onclick="toggleMenu()">Book a Session</a>
@@ -527,6 +534,29 @@ if (bookingForm) {
     }
   });
 }
+</script>
+<script>
+// Orange circle that follows the cursor (desktop only)
+(function(){
+  if(window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
+  var c=document.createElement('div');
+  c.className='cursor-circle';
+  document.body.appendChild(c);
+  var x=-100,y=-100,cx=-100,cy=-100,reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('mousemove',function(e){x=e.clientX;y=e.clientY;c.classList.add('show');});
+  document.addEventListener('mouseleave',function(){c.classList.remove('show');});
+  document.addEventListener('mouseover',function(e){
+    c.classList.toggle('hover',!!e.target.closest('a,button,input,select,textarea,label,[onclick],.hamburger'));
+  });
+  document.addEventListener('mousedown',function(){c.classList.add('down');});
+  document.addEventListener('mouseup',function(){c.classList.remove('down');});
+  (function loop(){
+    var k=reduce?1:0.5;
+    cx+=(x-cx)*k; cy+=(y-cy)*k;
+    c.style.transform='translate('+cx+'px,'+cy+'px) translate(-50%,-50%)';
+    requestAnimationFrame(loop);
+  })();
+})();
 </script>
 </body>
 </html>
